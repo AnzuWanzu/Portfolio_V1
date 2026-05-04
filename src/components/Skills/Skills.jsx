@@ -2,10 +2,9 @@ import React from "react";
 import "./skills.css";
 import { SiArduino } from "react-icons/si";
 import { DiCss3, DiReact, DiPython, DiJsBadge, DiGit, DiDjango } from "react-icons/di";
-import { FaHtml5, FaJava, FaDocker } from "react-icons/fa";
+import { FaHtml5, FaDocker } from "react-icons/fa";
 import { SiMongodb,SiExpress} from "react-icons/si";
 import { LuCircuitBoard } from "react-icons/lu";
-import { PiFileCpp } from "react-icons/pi";
 
 const Skills = () => {
   const iconSize = 40;

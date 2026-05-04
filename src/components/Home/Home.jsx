@@ -59,7 +59,7 @@ const Home = () => {
 
         <div className="home-icons">
           <a
-            href="https://github.com/AngieS-git"
+            href="https://github.com/AnzuWanzu"
             target="_blank"
             rel="noopener noreferrer"
           >

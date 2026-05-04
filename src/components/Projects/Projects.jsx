@@ -3,7 +3,7 @@ import './projects.css';
 import projectImage1 from '../../assets/Images/Projects/ChetGepeti.png';
 import projectImage2 from '../../assets/Images/Projects/DYLIT.png';
 import projectImage3 from '../../assets/Images/Projects/ResearchPaper.png';
-import { DiReact, DiPython, DiJsBadge, DiGit } from 'react-icons/di';
+import { DiReact, DiPython } from 'react-icons/di';
 import { FaResearchgate, FaRaspberryPi } from 'react-icons/fa'
 import { RiTailwindCssFill } from "react-icons/ri"
 import { SiVite,SiMongodb,SiExpress} from "react-icons/si";
