@@ -36,6 +36,23 @@ let timelineElements = [
     date: "September 2024 – May 2025",
     icon: "work",
   },
+  {
+    id: 5,
+    title: "Full-stack Developer Intern",
+    location: "Cortico Health Techonologies. | British Columbia, Canada (Remote)",
+    description: `Worked as a Full-stack Developer Intern, contributing to the development of a Plugin features for existing EMRs. Collaborated with cross-functional teams to design and implement features, ensuring a seamless user experience. Utilized React for frontend development and Django for backend services, while also integrating MongoDB for efficient data management. Gained valuable experience in remote work and Kanban development practices, contributing to the overall success of the project.`,
+    date: "September 2025 – Dec 2025",
+    icon: "work",
+  },
+  {
+    id: 6,
+    title: "Computer Engineering Graduate",
+    location: "Mapua University | Manila, Philippines",
+    description:
+      "Graduated in February 2026 with a Bachelor of Science in Computer Engineering, specializing in web development.",
+    date: "February 2026",
+    icon: "school",
+  },
 ];
 
 export default timelineElements;
