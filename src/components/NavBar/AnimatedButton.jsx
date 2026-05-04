@@ -50,7 +50,7 @@ const AnimatedButton = () => {
       </button>
       <a
         ref={linkRef}
-        href="/Samson-FAANG Resume.pdf"
+        href="/Samson_Apr2026.pdf"
         download
         style={{ display: "none" }}
       >
