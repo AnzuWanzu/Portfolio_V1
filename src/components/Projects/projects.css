@@ -26,12 +26,12 @@
   padding: 1rem;
   border-radius: 10px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: calc(50% - 2rem);
+  width: 100%;
   max-width: 750px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 1rem;
+  margin: 0;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -110,6 +110,44 @@
   background: #c8c52b;
 }
 
+.tag.vite {
+  background: #646cff;
+}
+
+.tag.expressjs {
+  background: #000000;
+}
+
+.tag.mongodb {
+  background: #47a248;
+}
+
+.tag.tailwindcss {
+  background: #38bdf8;
+  color: #12213f;
+}
+
+.project-card-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  width: calc(50% - 2rem);
+  max-width: 750px;
+  margin: 1rem;
+}
+
+.project-card-link:focus {
+  outline: none;
+}
+
+.project-card-link:focus .project-card,
+.project-card-link:hover .project-card {
+  transform: scale(1.05);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2), 0 0 15px rgba(74, 120, 141, 0.5);
+}
+
 @media (max-width: 768px) {
   #projects {
     padding: 1rem;
@@ -121,8 +159,12 @@
   }
 
   #projects .project-card {
-    width: calc(100% - 2rem);
+    width: 100%;
     max-width: none;
+  }
+
+  .project-card-link {
+    width: calc(100% - 2rem);
   }
 }
 

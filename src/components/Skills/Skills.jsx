@@ -1,8 +1,9 @@
 import React from "react";
 import "./skills.css";
 import { SiArduino } from "react-icons/si";
-import { DiCss3, DiReact, DiPython, DiJsBadge, DiGit } from "react-icons/di";
-import { FaHtml5, FaJava, FaNodeJs } from "react-icons/fa";
+import { DiCss3, DiReact, DiPython, DiJsBadge, DiGit, DiDjango } from "react-icons/di";
+import { FaHtml5, FaJava, FaDocker } from "react-icons/fa";
+import { SiMongodb,SiExpress} from "react-icons/si";
 import { LuCircuitBoard } from "react-icons/lu";
 import { PiFileCpp } from "react-icons/pi";
 
@@ -25,13 +26,19 @@ const Skills = () => {
           <DiReact size={iconSize} /> React
         </li>
         <li>
-          <FaNodeJs size={iconSize} /> Node.js
-        </li>
-        <li>
           <DiPython size={iconSize} /> Python
         </li>
         <li>
-          <FaJava size={iconSize} /> Java
+          <SiMongodb size={iconSize} /> MongoDB
+        </li>
+        <li>
+          <SiExpress size={iconSize} /> Express.js
+        </li>
+        <li>
+          <FaDocker size={iconSize} /> Docker
+        </li>
+        <li>
+          <DiDjango size={iconSize} /> Django
         </li>
         <li>
           <DiGit size={iconSize} /> Git
