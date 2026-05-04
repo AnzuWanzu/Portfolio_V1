@@ -37,8 +37,8 @@ const Home = () => {
 
         <div className="home-content">
           <p>
-            I’m a Computer Engineering student with a keen interest in web app
-            development, UI/UX design, robotics, and machine learning. This
+            I’m a Computer Engineering graduate specializing in web app
+            development, UI/UX design, and machine learning. This
             portfolio showcases some of my works, skills, and creativity.
             Explore my projects, get to know my process, and see how I can bring
             value to your next big idea :)
