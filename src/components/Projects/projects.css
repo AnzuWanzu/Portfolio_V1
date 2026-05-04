@@ -127,6 +127,14 @@
   color: #12213f;
 }
 
+.tag.researchgate {
+  background: #dbddff;
+}
+
+.tag.raspberrypi {
+  background: #b82f56;
+}
+
 .project-card-link {
   display: flex;
   flex-direction: column;
