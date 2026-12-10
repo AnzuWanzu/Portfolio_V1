@@ -22,24 +22,24 @@ export default function App() {
           <AsciiPond />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-paper to-transparent" />
           <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-between px-6 py-16 md:py-24">
-          <p className="flex items-center gap-3 font-mono text-sm uppercase tracking-[0.08em] text-muted">
+          <p className="flex items-center gap-3 font-mono text-sm uppercase tracking-[0.08em] text-muted [text-shadow:0_0_12px_var(--paper),0_0_3px_var(--paper)]">
             <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />
             {profile.role} · {profile.location}
           </p>
           <div>
-            <h1 data-pond-avoid className="w-fit max-w-5xl text-5xl font-medium leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-8xl">
+            <h1 data-pond-avoid className="[text-shadow:0_0_12px_var(--paper),0_0_3px_var(--paper)] w-fit max-w-5xl text-5xl font-medium leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-8xl">
               Mary Angeline Samson.
             </h1>
-            <p data-pond-avoid className="mt-8 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{profile.summary}</p>
+            <p data-pond-avoid className="[text-shadow:0_0_12px_var(--paper),0_0_3px_var(--paper)] mt-8 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{profile.summary}</p>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6 font-mono text-sm uppercase tracking-[0.08em]">
-            <div className="flex flex-wrap gap-6">
+            <div className="flex flex-wrap gap-5 sm:gap-6">
               <a href={profile.github} target="_blank" rel="noreferrer" className={linkClass}>GitHub</a>
               <a href={profile.linkedin} target="_blank" rel="noreferrer" className={linkClass}>LinkedIn</a>
               <a href={`mailto:${profile.email}`} className={linkClass}>Email</a>
             </div>
             <span className="hidden text-muted md:inline">Move or click to stir the pond</span>
-            <a href="#about" className="text-muted transition-colors hover:text-ink">Scroll ↓</a>
+            <a href="#about" className="hidden text-muted transition-colors hover:text-ink sm:inline">Scroll ↓</a>
           </div>
           </div>
         </section>

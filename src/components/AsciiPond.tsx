@@ -84,7 +84,7 @@ export default function AsciiPond() {
       const small = width < 700;
       const count = small ? 2 : 4;
       fish = Array.from({ length: count }, (_, i) => {
-        const length = (small ? 120 : 190) * (0.85 + Math.random() * 0.3);
+        const length = (small ? 100 : 190) * (0.85 + Math.random() * 0.3);
         const heading = Math.random() * Math.PI * 2;
         const x = width * (0.55 + Math.random() * 0.4);
         const y = height * (0.15 + Math.random() * 0.7);
@@ -411,7 +411,7 @@ export default function AsciiPond() {
       ref={canvasRef}
       role="img"
       aria-label="Animated ASCII koi pond. Move the pointer or click to make ripples."
-      className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none opacity-50 [mask-image:linear-gradient(to_right,rgb(0_0_0/0.45),black_70%)] md:opacity-90 md:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.45)_40%,black_75%)] dark:md:opacity-65"
+      className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none opacity-30 md:opacity-90 md:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.45)_40%,black_75%)] dark:md:opacity-65"
     />
   );
 }
