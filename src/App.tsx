@@ -19,7 +19,7 @@ export default function App() {
 
       <main id="main">
         <section id="top" className="relative isolate overflow-hidden">
-          <AsciiPond theme={theme} />
+          <AsciiPond />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-paper to-transparent" />
           <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-between px-6 py-16 md:py-24">
           <p className="flex items-center gap-3 font-mono text-sm uppercase tracking-[0.08em] text-muted">
@@ -52,15 +52,9 @@ export default function App() {
               {profile.about.map((paragraph) => (
                 <p key={paragraph.slice(0, 24)}>{paragraph}</p>
               ))}
-              <dl className="grid grid-cols-2 gap-6 border-t border-line pt-6 font-mono text-sm uppercase tracking-[0.08em]">
-                <div>
-                  <dt className="text-muted">Education</dt>
-                  <dd className="mt-2">{education.degree}<br />{education.school} · {education.date}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Based in</dt>
-                  <dd className="mt-2">{profile.location}</dd>
-                </div>
+              <dl className="border-t border-line pt-6 font-mono text-sm uppercase tracking-[0.08em]">
+                <dt className="text-muted">Education</dt>
+                <dd className="mt-2">{education.degree} · {education.school} · {education.date}</dd>
               </dl>
             </div>
             <img
@@ -114,10 +108,11 @@ export default function App() {
                         <li key={tech} className="border border-line px-2.5 py-1 font-mono text-xs uppercase tracking-wide">{tech}</li>
                       ))}
                     </ul>
-                    <div className="mt-6 flex gap-6 font-mono text-sm uppercase tracking-[0.08em]">
-                      <a href={project.href} target="_blank" rel="noreferrer" className={linkClass}>Source</a>
-                      {project.live && <a href={project.live} target="_blank" rel="noreferrer" className={linkClass}>Live site</a>}
-                    </div>
+                    {project.live && (
+                      <a href={project.live} target="_blank" rel="noreferrer" className={`mt-6 inline-block font-mono text-sm uppercase tracking-[0.08em] ${linkClass}`}>
+                        Live site
+                      </a>
+                    )}
                   </div>
                 </article>
               </li>
