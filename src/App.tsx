@@ -1,4 +1,5 @@
 import portrait from "./assets/Images/About.jpg";
+import AsciiPond from "./components/AsciiPond";
 import Header from "./components/Header";
 import Section from "./components/Section";
 import { education, experience, profile, projects, skills } from "./content";
@@ -16,17 +17,20 @@ export default function App() {
       </a>
       <Header theme={theme} onToggleTheme={toggle} />
 
-      <main id="main" className="mx-auto max-w-6xl px-6">
-        <section id="top" className="flex min-h-[calc(100svh-4rem)] flex-col justify-between py-16 md:py-24">
+      <main id="main">
+        <section id="top" className="relative isolate overflow-hidden">
+          <AsciiPond theme={theme} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-paper to-transparent" />
+          <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-between px-6 py-16 md:py-24">
           <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-muted">
             <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />
             {profile.role} · {profile.location}
           </p>
           <div>
-            <h1 className="max-w-5xl text-5xl font-medium leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-8xl">
+            <h1 data-pond-avoid className="w-fit max-w-5xl text-5xl font-medium leading-[0.95] tracking-[-0.045em] sm:text-7xl lg:text-8xl">
               Mary Angeline Samson.
             </h1>
-            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{profile.summary}</p>
+            <p data-pond-avoid className="mt-8 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{profile.summary}</p>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6 font-mono text-xs uppercase tracking-[0.14em]">
             <div className="flex flex-wrap gap-6">
@@ -34,9 +38,13 @@ export default function App() {
               <a href={profile.linkedin} target="_blank" rel="noreferrer" className={linkClass}>LinkedIn</a>
               <a href={`mailto:${profile.email}`} className={linkClass}>Email</a>
             </div>
+            <span className="hidden text-muted md:inline">Move or click to stir the pond</span>
             <a href="#about" className="text-muted transition-colors hover:text-ink">Scroll ↓</a>
           </div>
+          </div>
         </section>
+
+        <div className="mx-auto max-w-6xl px-6">
 
         <Section id="about" index="01" title="About">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -144,6 +152,7 @@ export default function App() {
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className={linkClass}>LinkedIn</a>
           </div>
         </Section>
+        </div>
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 border-t border-line px-6 py-8 font-mono text-xs uppercase tracking-[0.14em] text-muted">
