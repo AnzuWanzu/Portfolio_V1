@@ -22,7 +22,7 @@ export default function App() {
           <AsciiPond theme={theme} />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-paper to-transparent" />
           <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-between px-6 py-16 md:py-24">
-          <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-muted">
+          <p className="flex items-center gap-3 font-mono text-sm uppercase tracking-[0.08em] text-muted">
             <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />
             {profile.role} · {profile.location}
           </p>
@@ -32,7 +32,7 @@ export default function App() {
             </h1>
             <p data-pond-avoid className="mt-8 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{profile.summary}</p>
           </div>
-          <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6 font-mono text-xs uppercase tracking-[0.14em]">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6 font-mono text-sm uppercase tracking-[0.08em]">
             <div className="flex flex-wrap gap-6">
               <a href={profile.github} target="_blank" rel="noreferrer" className={linkClass}>GitHub</a>
               <a href={profile.linkedin} target="_blank" rel="noreferrer" className={linkClass}>LinkedIn</a>
@@ -52,7 +52,7 @@ export default function App() {
               {profile.about.map((paragraph) => (
                 <p key={paragraph.slice(0, 24)}>{paragraph}</p>
               ))}
-              <dl className="grid grid-cols-2 gap-6 border-t border-line pt-6 font-mono text-xs uppercase tracking-[0.14em]">
+              <dl className="grid grid-cols-2 gap-6 border-t border-line pt-6 font-mono text-sm uppercase tracking-[0.08em]">
                 <div>
                   <dt className="text-muted">Education</dt>
                   <dd className="mt-2">{education.degree}<br />{education.school} · {education.date}</dd>
@@ -76,7 +76,7 @@ export default function App() {
           <ol className="divide-y divide-line border-y border-line">
             {experience.map((job) => (
               <li key={job.role + job.company} className="grid gap-4 py-10 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-10">
-                <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">{job.period}</p>
+                <p className="font-mono text-sm uppercase tracking-[0.08em] text-muted">{job.period}</p>
                 <div>
                   <h3 className="text-2xl font-medium tracking-tight">{job.role}</h3>
                   <p className="mt-1 text-muted">{job.company} · {job.location}</p>
@@ -106,15 +106,15 @@ export default function App() {
                           {project.title} <span aria-hidden="true">↗</span>
                         </a>
                       </h3>
-                      <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">{project.label}</p>
+                      <p className="font-mono text-sm uppercase tracking-[0.08em] text-muted">{project.label}</p>
                     </div>
                     <p className="mt-4 max-w-3xl leading-relaxed text-muted">{project.description}</p>
                     <ul aria-label={`${project.title} technologies`} className="mt-6 flex flex-wrap gap-2">
                       {project.stack.map((tech) => (
-                        <li key={tech} className="border border-line px-2.5 py-1 font-mono text-[0.68rem] uppercase tracking-wider">{tech}</li>
+                        <li key={tech} className="border border-line px-2.5 py-1 font-mono text-xs uppercase tracking-wide">{tech}</li>
                       ))}
                     </ul>
-                    <div className="mt-6 flex gap-6 font-mono text-xs uppercase tracking-[0.14em]">
+                    <div className="mt-6 flex gap-6 font-mono text-sm uppercase tracking-[0.08em]">
                       <a href={project.href} target="_blank" rel="noreferrer" className={linkClass}>Source</a>
                       {project.live && <a href={project.live} target="_blank" rel="noreferrer" className={linkClass}>Live site</a>}
                     </div>
@@ -129,7 +129,7 @@ export default function App() {
           <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
             {skills.map((group) => (
               <div key={group.title} className="border-t border-line pt-4">
-                <dt className="font-mono text-xs uppercase tracking-[0.14em] text-muted">{group.title}</dt>
+                <dt className="font-mono text-sm uppercase tracking-[0.08em] text-muted">{group.title}</dt>
                 <dd className="mt-3 leading-relaxed">{group.items.join(" · ")}</dd>
               </div>
             ))}
@@ -146,7 +146,7 @@ export default function App() {
           >
             {profile.email} <span aria-hidden="true">↗</span>
           </a>
-          <div className="mt-8 flex flex-wrap gap-6 font-mono text-xs uppercase tracking-[0.14em]">
+          <div className="mt-8 flex flex-wrap gap-6 font-mono text-sm uppercase tracking-[0.08em]">
             <a href={profile.resume} target="_blank" rel="noreferrer" className={linkClass}>Download résumé</a>
             <a href={profile.github} target="_blank" rel="noreferrer" className={linkClass}>GitHub</a>
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className={linkClass}>LinkedIn</a>
@@ -155,7 +155,7 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 border-t border-line px-6 py-8 font-mono text-xs uppercase tracking-[0.14em] text-muted">
+      <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 border-t border-line px-6 py-8 font-mono text-sm uppercase tracking-[0.08em] text-muted">
         <span>© {new Date().getFullYear()} {profile.name}</span>
         <a href="#top" className="hover:text-ink">Back to top ↑</a>
       </footer>
