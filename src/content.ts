@@ -8,7 +8,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/mary-angeline-samson-15728b210/",
   resume: "/Samson_Dec2026.pdf",
   summary:
-    "Hi, I’m Angie! I’m a full-stack software engineer based in Bukidnon, Philippines. I work on a national device registry platform at a startup, across the frontend, backend, and CI/CD. Outside work, I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
+    "Hi, I’m Angie! I’m a junior full-stack software engineer based in Bukidnon, Philippines. I work on a national device registry platform at a startup, across the frontend, backend, and CI/CD. Outside work, I build websites for personal clients.",
   about: [
     "I studied Computer Engineering at Mapúa University and have been building for the web ever since. Most of my work is in TypeScript, React, Node/Express, and PostgreSQL, and I picked up Django and Python during my internships at Cortico and Manulife.",
     "I enjoy the parts that keep a product dependable: writing tests, setting up CI, and figuring out why a page is slow. Lately I’ve been learning more about cloud infrastructure, mostly on AWS.",
@@ -97,7 +97,7 @@ export const projects: Project[] = [
     title: "Basil’s",
     label: "Restaurant website",
     description:
-      "A website for my mom’s farm-to-table restaurant, with the menu, reservations, and a map. Works from phones to ultrawide screens and deploys on Vercel.",
+      "A website for a farm-to-table restaurant, with the menu, reservations, and a map. Works from phones to ultrawide screens and deploys on Vercel.",
     stack: ["TypeScript", "Next.js", "React 19", "Tailwind", "Motion"],
     href: "https://github.com/AnzuWanzu/Basil",
     live: "https://basils-bukidnon.vercel.app/",
