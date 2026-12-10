@@ -8,7 +8,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/mary-angeline-samson-15728b210/",
   resume: "/Samson_Dec2026.pdf",
   summary:
-    "Hi, I’m Angie! I’m a full-stack engineer based in Bukidnon, Philippines. These days I build web portals and APIs for a national registry that helps block lost and stolen phones, and on the side I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
+    "Hi, I’m Angie! I’m a full-stack engineer based in Bukidnon, Philippines. These days I build web portals and APIs at a startup, and on the side I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
   about: [
     "I studied Computer Engineering at Mapúa University and have been building for the web ever since. Most of my work is in TypeScript, React, Node/Express, and PostgreSQL, and I picked up Django and Python during my internships at Cortico and Manulife.",
     "I enjoy the parts that keep a product dependable: writing tests, setting up CI, and figuring out why a page is slow. Lately I’ve been learning more about cloud infrastructure, mostly on AWS. I work best on teams where people share what they know and care about the people using what we build.",
@@ -27,13 +27,13 @@ export const experience: Experience[] = [
   {
     period: "Aug 2026 – Present",
     role: "Full-stack Software Engineer",
-    company: "Private startup · National Device Identity Registry",
-    location: "Manila (Remote)",
+    company: "Private startup",
+    location: "Remote",
     points: [
-      "Shipped 90 merged pull requests and reviewed 24 more across a TypeScript Nx/pnpm monorepo and a React 19/Vite/Tailwind platform for a national IMEI registry that blocks lost and stolen devices.",
-      "Built the multi-role Case Management portal end to end: case wizards, analyst review, maker-checker approvals, evidence storage, and auto-expiring drafts, on Express 5, OpenAPI, Keycloak OIDC/RBAC, and PostgreSQL.",
-      "Automated whitelist/blacklist synchronization across three mobile network operators, with retry and reconciliation handling.",
-      "Added changed-files lint gates, AWS Amplify CSP and cache headers, and k6 load tests up to 300 virtual users.",
+      "Ship features across a TypeScript monorepo and a React 19, Vite, and Tailwind front end, and review teammates' pull requests.",
+      "Build multi-role web portals end to end, from Figma screens to Express 5 APIs with OpenAPI contracts, OIDC/RBAC, and PostgreSQL.",
+      "Build integrations with external partner systems, with retry and reconciliation handling.",
+      "Improve CI/CD, security, and performance with lint gates, security headers, load testing, and Vitest/Playwright suites.",
     ],
   },
   {
