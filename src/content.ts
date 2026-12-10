@@ -8,10 +8,10 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/mary-angeline-samson-15728b210/",
   resume: "/Samson_Dec2026.pdf",
   summary:
-    "Hi, I’m Angie! I’m a full-stack engineer based in Bukidnon, Philippines. These days I build web portals and APIs at a startup, and on the side I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
+    "Hi, I’m Angie! I’m a full-stack software engineer based in Bukidnon, Philippines. I work on a national device registry platform at a startup, across the frontend, backend, and CI/CD. Outside work, I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
   about: [
     "I studied Computer Engineering at Mapúa University and have been building for the web ever since. Most of my work is in TypeScript, React, Node/Express, and PostgreSQL, and I picked up Django and Python during my internships at Cortico and Manulife.",
-    "I enjoy the parts that keep a product dependable: writing tests, setting up CI, and figuring out why a page is slow. Lately I’ve been learning more about cloud infrastructure, mostly on AWS. I work best on teams where people share what they know and care about the people using what we build.",
+    "I enjoy the parts that keep a product dependable: writing tests, setting up CI, and figuring out why a page is slow. Lately I’ve been learning more about cloud infrastructure, mostly on AWS.",
   ],
 };
 
@@ -27,13 +27,12 @@ export const experience: Experience[] = [
   {
     period: "Aug 2026 – Present",
     role: "Full-stack Software Engineer",
-    company: "Private startup",
+    company: "Private startup · National device registry platform",
     location: "Remote",
     points: [
-      "Ship features across a TypeScript monorepo and a React 19, Vite, and Tailwind front end, and review teammates' pull requests.",
-      "Build multi-role web portals end to end, from Figma screens to Express 5 APIs with OpenAPI contracts, OIDC/RBAC, and PostgreSQL.",
-      "Build integrations with external partner systems, with retry and reconciliation handling.",
-      "Improve CI/CD, security, and performance with lint gates, security headers, load testing, and Vitest/Playwright suites.",
+      "Shipped features end to end in a TypeScript Nx monorepo and a React 19, Vite, and Tailwind frontend, and reviewed teammates' pull requests.",
+      "Built role-based review and approval workflows on Express 5, OpenAPI, OIDC/RBAC, and PostgreSQL, including schema migrations with database-enforced constraints.",
+      "Added changed-files lint gates, k6 load tests, and Vitest/Playwright suites to the CI pipeline.",
     ],
   },
   {
@@ -42,9 +41,9 @@ export const experience: Experience[] = [
     company: "Cortico Health Technologies",
     location: "British Columbia, Canada (Remote)",
     points: [
-      "Designed and built Plugin Notes, a React and Django note-taking feature for medical office assistants with messaging, file management, and workflow automation, presented to stakeholders for the roadmap.",
+      "Designed and built Plugin Notes, a React and Django note-taking feature for medical office assistants, and presented it to stakeholders for the product roadmap.",
       "Audited and improved page performance with Lighthouse, and automated a manual data-collection workflow with web scraping.",
-      "Wrote PyTest and Jest unit tests across the stack in a Dockerized workflow.",
+      "Wrote PyTest and Jest unit tests for features across the Django and React stack.",
     ],
   },
   {
@@ -54,7 +53,8 @@ export const experience: Experience[] = [
     location: "Makati, Philippines",
     points: [
       "Built Index 2.0, an Azure Function using Azure AI OCR and GPT-4 to parse health insurance documents into JSON, replacing fragile regex parsing.",
-      "Joined the Group Benefits team to build Express.js services connecting legacy SOAP endpoints to the main platform.",
+      "Built Express.js services for the Group Benefits team that connected legacy SOAP endpoints to the main platform.",
+      "Shipped production Express.js features and bug fixes, with unit tests and code reviews.",
     ],
   },
 ];
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     label: "URL shortener platform",
     period: "2026",
     description:
-      "A full-stack URL shortener in an Nx/pnpm monorepo with Argon2 hashing, HMAC email verification, and cache-first Redis redirects. Deployed to Kubernetes (kind) behind Kong and NGINX, with CodeQL, Gitleaks, and Trivy in CI.",
+      "A URL shortener with verified accounts and cache-first Redis redirects, deployed to a local Kubernetes cluster behind Kong and NGINX, with security scanning in CI.",
     stack: ["TypeScript", "Express 5", "React 19", "PostgreSQL", "Redis", "Kubernetes"],
     href: "https://github.com/AnzuWanzu/Shortly",
   },
@@ -89,7 +89,7 @@ export const projects: Project[] = [
     title: "Scryvant",
     label: "D&D session companion",
     description:
-      "An interactive SRD 5.2.1 character sheet with guided creation, level progression, play-state controls, and an orbitable 3D miniature. Server-side rules math and review-before-accept AI suggestions.",
+      "An interactive D&D 5e character sheet with guided character creation, level-ups, in-session tracking, and a 3D miniature you can rotate. Rules are calculated on the server, and AI suggestions need your approval before they apply.",
     stack: ["TypeScript", "React", "Three.js", "MongoDB", "Gemini"],
     href: "https://github.com/AnzuWanzu/Scryvant",
   },
@@ -97,7 +97,7 @@ export const projects: Project[] = [
     title: "Basil’s",
     label: "Restaurant website",
     description:
-      "A farm-to-table restaurant site with a draggable story deck, categorized menu, reservation flow, and embedded map. Responsive from phone to ultrawide, deployed on Vercel.",
+      "A website for my mom’s farm-to-table restaurant, with the menu, reservations, and a map. Works from phones to ultrawide screens and deploys on Vercel.",
     stack: ["TypeScript", "Next.js", "React 19", "Tailwind", "Motion"],
     href: "https://github.com/AnzuWanzu/Basil",
     live: "https://basils-bukidnon.vercel.app/",
@@ -106,8 +106,8 @@ export const projects: Project[] = [
 
 export const skills: { title: string; items: string[] }[] = [
   { title: "Languages", items: ["TypeScript", "JavaScript", "SQL", "Python"] },
-  { title: "Frontend", items: ["React 19", "Vite", "Tailwind CSS", "TanStack Query", "React Router", "Figma"] },
-  { title: "Backend & data", items: ["Node.js", "Express 5", "Django", "FastAPI", "REST / OpenAPI", "PostgreSQL", "Redis", "MongoDB", "Kysely", "Prisma", "Zod"] },
-  { title: "Infra & security", items: ["GitHub Actions", "Docker", "Kubernetes", "Kong", "NGINX", "AWS Amplify", "Azure Functions", "Keycloak / OIDC", "Nx", "pnpm"] },
-  { title: "Testing", items: ["Vitest", "Playwright", "Jest", "PyTest", "Supertest", "Testing Library", "k6", "Grafana Cloud"] },
+  { title: "Frontend", items: ["React", "Vite", "Tailwind CSS", "TanStack Query"] },
+  { title: "Backend & data", items: ["Node.js", "Express", "Django", "FastAPI", "PostgreSQL", "Redis", "MongoDB", "Prisma"] },
+  { title: "Infrastructure", items: ["Docker", "Kubernetes", "GitHub Actions", "AWS", "Azure Functions", "NGINX", "Keycloak / OIDC", "Nx"] },
+  { title: "Testing", items: ["Vitest", "Playwright", "Jest", "PyTest", "k6"] },
 ];
