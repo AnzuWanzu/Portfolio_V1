@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import type { Theme } from "../useTheme";
 
 const FONT_SIZE = 10;
 const LINE_HEIGHT = 11;
@@ -8,19 +7,26 @@ const FISH_RAMP = " .:;ox*%#@";
 const WATER_RAMP = " .·:;+*";
 const DAMPING = 0.986;
 
+type Point = { x: number; y: number };
+
 type Fish = {
-  x: number;
-  y: number;
   heading: number;
+  turnRate: number;
   targetHeading: number;
   speed: number;
-  cruise: number;
+  thrust: number; // 0 = gliding, 1 = kicking
+  kickUntil: number;
+  nextKick: number;
   length: number;
   width: number;
   phase: number;
   seed: number;
   nextTurn: number;
+  spine: Point[]; // joints from nose to tail tip, each a fixed distance apart
 };
+
+const JOINTS = 18;
+const SPAN = 1.08; // spine covers body + tail fin, in body lengths
 
 type Zone = { l: number; t: number; r: number; b: number };
 
@@ -44,7 +50,7 @@ function bodyProfile(t: number) {
  * from a body/fin silhouette that undulates as they swim. Only the water reacts
  * to the pointer; the fish keep to their own course.
  */
-export default function AsciiPond({ theme }: { theme: Theme }) {
+export default function AsciiPond() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -54,7 +60,6 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
     if (!canvas || !ctx) return;
 
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#0a0a0a";
 
     let width = 0, height = 0, cols = 0, rows = 0, charW = 8;
     // Simulation grid uses square cells of size `cell` px.
@@ -68,7 +73,7 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
 
     const measureZones = () => {
       const base = canvas.getBoundingClientRect();
-      const pad = 36;
+      const pad = 56;
       zones = Array.from(canvas.parentElement?.querySelectorAll<HTMLElement>("[data-pond-avoid]") ?? []).map((el) => {
         const b = el.getBoundingClientRect();
         return { l: b.left - base.left - pad, t: b.top - base.top - pad, r: b.right - base.left + pad, b: b.bottom - base.top + pad };
@@ -81,18 +86,26 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
       fish = Array.from({ length: count }, (_, i) => {
         const length = (small ? 120 : 190) * (0.85 + Math.random() * 0.3);
         const heading = Math.random() * Math.PI * 2;
+        const x = width * (0.55 + Math.random() * 0.4);
+        const y = height * (0.15 + Math.random() * 0.7);
+        const seg = (length * SPAN) / (JOINTS - 1);
         return {
-          x: width * (0.55 + Math.random() * 0.4),
-          y: height * (0.15 + Math.random() * 0.7),
           heading,
+          turnRate: 0,
           targetHeading: heading,
-          speed: 30,
-          cruise: 26 + Math.random() * 14,
+          speed: 20,
+          thrust: 0,
+          kickUntil: 0,
+          nextKick: performance.now() + Math.random() * 1500,
           length,
           width: length * 0.22,
           phase: Math.random() * 10,
           seed: i * 13.7 + Math.random() * 5,
           nextTurn: 0,
+          spine: Array.from({ length: JOINTS }, (_, j) => ({
+            x: x - Math.cos(heading) * seg * j,
+            y: y - Math.sin(heading) * seg * j,
+          })),
         };
       });
     };
@@ -146,92 +159,138 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
     };
 
     const steerFish = (f: Fish, dt: number, t: number) => {
+      const head = f.spine[0];
       // Wander: pick a new gentle heading every few seconds.
       if (t > f.nextTurn) {
-        f.targetHeading = f.heading + (Math.random() - 0.5) * 1.6;
-        f.nextTurn = t + 2500 + Math.random() * 4000;
+        f.targetHeading = f.heading + (Math.random() - 0.5) * 1.8;
+        f.nextTurn = t + 3000 + Math.random() * 4000;
       }
       let desired = f.targetHeading;
       let urgency = 0;
 
       // Keep to the pond, biased toward the open right side.
-      const m = f.length * 0.6;
-      if (f.x < m || f.x > width - m || f.y < m * 0.6 || f.y > height - m * 0.6) {
-        desired = Math.atan2(height * 0.5 - f.y, width * 0.68 - f.x);
-        urgency = 0.6;
+      const m = f.length * 0.7;
+      if (head.x < m || head.x > width - m || head.y < m * 0.6 || head.y > height - m * 0.6) {
+        desired = Math.atan2(height * 0.5 - head.y, width * 0.68 - head.x);
+        urgency = 0.7;
       }
       // Glide around text.
       for (const z of zones) {
-        const nx = clamp(f.x, z.l, z.r), ny = clamp(f.y, z.t, z.b);
-        const inside = f.x > z.l && f.x < z.r && f.y > z.t && f.y < z.b;
-        const d = inside ? 0 : Math.hypot(f.x - nx, f.y - ny);
-        if (d < 110) {
+        const nx = clamp(head.x, z.l, z.r), ny = clamp(head.y, z.t, z.b);
+        const inside = head.x > z.l && head.x < z.r && head.y > z.t && head.y < z.b;
+        const d = inside ? 0 : Math.hypot(head.x - nx, head.y - ny);
+        if (d < 150) {
           desired = inside
-            ? Math.atan2(f.y - (z.t + z.b) / 2, f.x - (z.l + z.r) / 2)
-            : Math.atan2(f.y - ny, f.x - nx);
-          urgency = Math.max(urgency, inside ? 1 : 1 - d / 110);
+            ? Math.atan2(head.y - (z.t + z.b) / 2, head.x - (z.l + z.r) / 2)
+            : Math.atan2(head.y - ny, head.x - nx);
+          urgency = Math.max(urgency, inside ? 1 : 1 - d / 150);
         }
       }
-      // Turn at a limited rate, like a real fish, faster when startled.
-      const maxTurn = (0.7 + urgency * 1.6) * dt;
-      f.heading += clamp(angleDiff(desired, f.heading), -maxTurn, maxTurn);
-      f.speed += (f.cruise - f.speed) * Math.min(1, dt * 0.8);
-      f.x += Math.cos(f.heading) * f.speed * dt;
-      f.y += Math.sin(f.heading) * f.speed * dt;
-      // Tail beat frequency follows speed.
-      f.phase += dt * (3 + f.speed * 0.09);
+
+      // Kick and glide: a few strong tail beats, then coast while drag slows the fish.
+      if (t > f.nextKick) {
+        f.kickUntil = t + 500 + Math.random() * 700 + urgency * 400;
+        f.nextKick = f.kickUntil + 1200 + Math.random() * 2200 - urgency * 800;
+      }
+      const kicking = t < f.kickUntil ? 1 : 0;
+      f.thrust += (kicking - f.thrust) * Math.min(1, dt * 4);
+      f.speed += (f.thrust * 70 - f.speed * 0.75) * dt;
+      f.speed = Math.max(f.speed, 6);
+
+      // Turning eases in and out, and is easier while moving.
+      const want = clamp(angleDiff(desired, f.heading) * (0.9 + urgency), -1.1, 1.1);
+      f.turnRate += (want - f.turnRate) * Math.min(1, dt * 1.8);
+      f.heading += f.turnRate * dt * clamp(f.speed / 30, 0.35, 1.3);
+
+      head.x += Math.cos(f.heading) * f.speed * dt;
+      head.y += Math.sin(f.heading) * f.speed * dt;
+
+      // The rest of the body follows the head's path, so it bends through turns.
+      const seg = (f.length * SPAN) / (JOINTS - 1);
+      for (let j = 1; j < JOINTS; j++) {
+        const a = f.spine[j - 1], b = f.spine[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        b.x = a.x + (dx / d) * seg;
+        b.y = a.y + (dy / d) * seg;
+      }
+      // Tail beats fast when kicking, slows to a lazy sway while gliding.
+      f.phase += dt * (1.6 + f.thrust * 7);
     };
 
-    /** Rasterize each koi into fishBuf as density 0..1, refracted by the water slope. */
+    /** Rasterize each koi into fishBuf as density 0..1. */
     const drawFishField = () => {
       fishBuf.fill(0);
+      const pts: Point[] = Array.from({ length: JOINTS }, () => ({ x: 0, y: 0 }));
       for (const f of fish) {
         const L = f.length, W = f.width;
-        const cosH = Math.cos(f.heading), sinH = Math.sin(f.heading);
-        const reach = L * 0.75;
-        // Head sits at (f.x, f.y); body extends behind it.
-        const cx = f.x - cosH * L * 0.45, cy = f.y - sinH * L * 0.45;
-        const c0 = Math.max(0, Math.floor((cx - reach) / charW)), c1 = Math.min(cols - 1, Math.ceil((cx + reach) / charW));
-        const r0 = Math.max(0, Math.floor((cy - reach) / LINE_HEIGHT)), r1 = Math.min(rows - 1, Math.ceil((cy + reach) / LINE_HEIGHT));
-        const amp = W * 0.55;
-        const finFlap = Math.sin(f.phase * 0.6) * 0.25;
+        const segLen = (L * SPAN) / (JOINTS - 1);
+        // Undulate the spine: a wave travels from head to tail, growing toward the tail.
+        const amp = W * (0.12 + f.thrust * 0.3);
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (let j = 0; j < JOINTS; j++) {
+          const a = f.spine[Math.max(0, j - 1)], b = f.spine[Math.min(JOINTS - 1, j + 1)];
+          const tx = b.x - a.x, ty = b.y - a.y;
+          const tl = Math.hypot(tx, ty) || 1;
+          const u = (j / (JOINTS - 1)) * SPAN;
+          const off = amp * (0.08 + u * u) * Math.sin(f.phase - u * 6);
+          pts[j].x = f.spine[j].x + (-ty / tl) * off;
+          pts[j].y = f.spine[j].y + (tx / tl) * off;
+          minX = Math.min(minX, pts[j].x); maxX = Math.max(maxX, pts[j].x);
+          minY = Math.min(minY, pts[j].y); maxY = Math.max(maxY, pts[j].y);
+        }
+        const pad = W * 1.6;
+        const c0 = Math.max(0, Math.floor((minX - pad) / charW)), c1 = Math.min(cols - 1, Math.ceil((maxX + pad) / charW));
+        const r0 = Math.max(0, Math.floor((minY - pad) / LINE_HEIGHT)), r1 = Math.min(rows - 1, Math.ceil((maxY + pad) / LINE_HEIGHT));
+        const finFlap = Math.sin(f.phase * 0.5) * 0.2 + (1 - f.thrust) * 0.25;
 
         for (let r = r0; r <= r1; r++) {
+          const py = r * LINE_HEIGHT + LINE_HEIGHT / 2;
           for (let c = c0; c <= c1; c++) {
             const px = c * charW + charW / 2;
-            const py = r * LINE_HEIGHT + LINE_HEIGHT / 2;
-            // Into fish space: u = distance behind the nose, v = sideways.
-            const dx = px - f.x, dy = py - f.y;
-            const u = -(dx * cosH + dy * sinH);
-            let v = -dx * sinH + dy * cosH;
-            const t = u / L;
-            if (t < -0.02 || t > 1.08) continue;
-            // Travelling body wave, stronger toward the tail.
-            v -= amp * t * t * Math.sin(f.phase - t * 5.5);
+            // Closest point on the spine gives t (along the body) and v (sideways).
+            let best = Infinity, t = 0, v = 0;
+            for (let j = 0; j < JOINTS - 1; j++) {
+              const a = pts[j], b = pts[j + 1];
+              const ex = b.x - a.x, ey = b.y - a.y;
+              const el2 = ex * ex + ey * ey || 1;
+              const raw = ((px - a.x) * ex + (py - a.y) * ey) / el2;
+              // Only the nose may extend past its segment (for the rounded head).
+              const k = j === 0 && raw < 0 ? raw : clamp(raw, 0, 1);
+              const qx = a.x + ex * k, qy = a.y + ey * k;
+              const d2 = (px - qx) ** 2 + (py - qy) ** 2;
+              if (d2 < best) {
+                best = d2;
+                t = j === JOINTS - 2 && raw > 1 ? Infinity : ((j + k) * segLen) / L;
+                const side = ex * (py - a.y) - ey * (px - a.x);
+                v = side < 0 ? -Math.sqrt(d2) : Math.sqrt(d2);
+              }
+            }
+            if (!(t >= -0.02 && t <= SPAN)) continue;
 
             let d = 0;
             const half = bodyProfile(t) * W;
             if (t >= 0 && t < 0.78 && Math.abs(v) < half) {
-              // Body: solid core, softer edges, with a few lighter koi patches.
+              // Body: solid core, softer edges, with lighter koi patches.
               const edge = 1 - Math.abs(v) / half;
               d = 0.62 + Math.sqrt(edge) * 0.38;
               const spot = Math.sin(t * 19 + f.seed) * Math.sin(v * 0.21 + f.seed * 0.7 + t * 7);
-              if (spot > 0.4 && t > 0.1) d = 0.55; // patches read as a lighter texture
-            } else if (t >= 0.74 && t <= 1.08) {
+              if (spot > 0.4 && t > 0.1) d = 0.55;
+            } else if (t >= 0.74) {
               // Forked caudal fin: two lobes that splay outward.
-              const k = (t - 0.74) / 0.34;
+              const k = (t - 0.74) / (SPAN - 0.74);
               const spread = W * (0.2 + k * 1.25);
               const notch = W * Math.max(0, (k - 0.45) * 1.1);
               if (Math.abs(v) < spread && Math.abs(v) > notch) d = 0.22 + (1 - k) * 0.12;
             }
-            // Pectoral fins just behind the head, gently sculling.
-            if (d === 0 && t > 0.16 && t < 0.42) {
+            // Pectoral fins behind the head: tucked while kicking, spread while gliding.
+            if (d === 0 && t > 0.14 && t < 0.45) {
               for (const side of [-1, 1]) {
-                const fu = (t - 0.24) * L, fv = v - side * W * 1.15;
-                const a = 0.75 + side * finFlap;
+                const fu = (t - 0.24) * L, fv = v - side * W * 1.1;
+                const a = 0.55 + finFlap;
                 const ru = fu * Math.cos(a) + side * fv * Math.sin(a);
                 const rv = -fu * Math.sin(a) * side + fv * Math.cos(a);
-                if ((ru / (W * 1.0)) ** 2 + (rv / (W * 0.4)) ** 2 < 1) d = 0.22;
+                if ((ru / W) ** 2 + (rv / (W * 0.38)) ** 2 < 1) d = 0.22;
               }
             }
             const idx = r * cols + c;
@@ -264,7 +323,7 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
             const i = sy * simW + sx;
             // Light catching the wave faces: slope toward the top-left light.
             const slope = (cur[i - 1] - cur[i + 1]) + (cur[i - simW] - cur[i + simW]);
-            const mag = Math.abs(slope) - 0.2; // calm water stays clear
+            const mag = Math.abs(slope) - 0.16; // calm water stays clear
             const lvl = mag <= 0 ? 0 : Math.ceil(clamp(mag * 0.8, 0, 1) * waterTop);
             ch = WATER_RAMP[lvl];
           }
@@ -273,14 +332,20 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
         waterLines.push(wl);
         fishLines.push(fl);
       }
-      ctx.fillStyle = ink;
-      ctx.globalAlpha = 0.55;
+      // Read the theme colour every frame so a light/dark switch takes effect immediately.
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#0a0a0a";
+      // Thin glyphs on a light page need more weight to read than light-on-dark.
+      const dark = document.documentElement.dataset.theme === "dark";
+      ctx.globalAlpha = dark ? 0.6 : 0.95;
       for (let r = 0; r < rows; r++) ctx.fillText(waterLines[r], 0, r * LINE_HEIGHT);
       ctx.globalAlpha = 1;
       for (let r = 0; r < rows; r++) ctx.fillText(fishLines[r], 0, r * LINE_HEIGHT);
     };
 
+    let lastMeasure = 0;
     const tick = (dt: number, t: number) => {
+      // Text can reflow after web fonts load, so keep the no-swim zones fresh.
+      if (t - lastMeasure > 1500) { measureZones(); lastMeasure = t; }
       for (const f of fish) {
         steerFish(f, dt, t);
       }
@@ -339,14 +404,14 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
     };
-  }, [theme]);
+  }, []);
 
   return (
     <canvas
       ref={canvasRef}
       role="img"
       aria-label="Animated ASCII koi pond. Move the pointer or click to make ripples."
-      className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none opacity-40 [mask-image:linear-gradient(to_right,rgb(0_0_0/0.45),black_70%)] md:opacity-70 md:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.45)_40%,black_75%)] dark:md:opacity-65"
+      className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none opacity-50 [mask-image:linear-gradient(to_right,rgb(0_0_0/0.45),black_70%)] md:opacity-90 md:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.45)_40%,black_75%)] dark:md:opacity-65"
     />
   );
 }
