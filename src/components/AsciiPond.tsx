@@ -41,7 +41,8 @@ function bodyProfile(t: number) {
 /**
  * An ASCII koi pond. Water is a damped 2D wave simulation rendered by slope,
  * so ripples spread, reflect and interfere like the real thing. Koi are drawn
- * from a body/fin silhouette that undulates as they swim and bends the water.
+ * from a body/fin silhouette that undulates as they swim. Only the water reacts
+ * to the pointer; the fish keep to their own course.
  */
 export default function AsciiPond({ theme }: { theme: Theme }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -64,7 +65,6 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
     let zones: Zone[] = [];
     let raf = 0, last = 0, visible = true, lastDrop = 0, simClock = 0;
     const SIM_STEP = 1 / 45; // wave steps per second sets how fast ripples travel
-    const pointer = { x: -9999, y: -9999, active: false };
 
     const measureZones = () => {
       const base = canvas.getBoundingClientRect();
@@ -172,22 +172,10 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
           urgency = Math.max(urgency, inside ? 1 : 1 - d / 110);
         }
       }
-      // Startle away from the pointer.
-      let burst = 0;
-      if (pointer.active) {
-        const d = Math.hypot(f.x - pointer.x, f.y - pointer.y);
-        if (d < 180) {
-          desired = Math.atan2(f.y - pointer.y, f.x - pointer.x);
-          urgency = 1;
-          burst = 1 - d / 180;
-        }
-      }
-
       // Turn at a limited rate, like a real fish, faster when startled.
-      const maxTurn = (0.7 + urgency * 2.2) * dt;
+      const maxTurn = (0.7 + urgency * 1.6) * dt;
       f.heading += clamp(angleDiff(desired, f.heading), -maxTurn, maxTurn);
-      const targetSpeed = f.cruise * (1 + burst * 3.5);
-      f.speed += (targetSpeed - f.speed) * Math.min(1, dt * (burst > 0 ? 4 : 0.8));
+      f.speed += (f.cruise - f.speed) * Math.min(1, dt * 0.8);
       f.x += Math.cos(f.heading) * f.speed * dt;
       f.y += Math.sin(f.heading) * f.speed * dt;
       // Tail beat frequency follows speed.
@@ -210,15 +198,8 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
 
         for (let r = r0; r <= r1; r++) {
           for (let c = c0; c <= c1; c++) {
-            let px = c * charW + charW / 2;
-            let py = r * LINE_HEIGHT + LINE_HEIGHT / 2;
-            // Refraction: water slope shifts what we see underneath.
-            const sx = Math.floor(px / cell), sy = Math.floor(py / cell);
-            if (sx > 0 && sx < simW - 1 && sy > 0 && sy < simH - 1) {
-              const i = sy * simW + sx;
-              px += (cur[i + 1] - cur[i - 1]) * 1.2;
-              py += (cur[i + simW] - cur[i - simW]) * 1.2;
-            }
+            const px = c * charW + charW / 2;
+            const py = r * LINE_HEIGHT + LINE_HEIGHT / 2;
             // Into fish space: u = distance behind the nose, v = sideways.
             const dx = px - f.x, dy = py - f.y;
             const u = -(dx * cosH + dy * sinH);
@@ -302,8 +283,6 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
     const tick = (dt: number, t: number) => {
       for (const f of fish) {
         steerFish(f, dt, t);
-        // A swimming fish gently pushes water aside at its head and tail.
-        if (f.speed > f.cruise * 1.6 && Math.random() < dt * 6) disturb(f.x, f.y, f.width * 1.2, 0.6);
       }
       // Occasional raindrop-like ripple keeps the pond alive.
       if (Math.random() < dt * 0.12) disturb(width * (0.5 + Math.random() * 0.5), Math.random() * height, 22, 5);
@@ -328,12 +307,10 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
     const inside = (p: { x: number; y: number }) => p.x >= 0 && p.x <= width && p.y >= 0 && p.y <= height;
     const onMove = (e: PointerEvent) => {
       const p = toLocal(e);
-      if (!inside(p)) { pointer.active = false; return; }
-      pointer.x = p.x; pointer.y = p.y; pointer.active = true;
+      if (!inside(p)) return;
       const now = performance.now();
       if (now - lastDrop > 120) { disturb(p.x, p.y, 16, 1.6); lastDrop = now; }
     };
-    const onLeave = () => { pointer.active = false; };
     const onDown = (e: PointerEvent) => {
       const p = toLocal(e);
       if (inside(p)) disturb(p.x, p.y, 28, 9);
@@ -352,7 +329,6 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
     } else {
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerdown", onDown);
-      document.addEventListener("pointerleave", onLeave);
       raf = requestAnimationFrame(loop);
     }
 
@@ -362,7 +338,6 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("pointerleave", onLeave);
     };
   }, [theme]);
 
@@ -370,7 +345,7 @@ export default function AsciiPond({ theme }: { theme: Theme }) {
     <canvas
       ref={canvasRef}
       role="img"
-      aria-label="Animated ASCII koi pond. Move the pointer to startle the fish and click to make ripples."
+      aria-label="Animated ASCII koi pond. Move the pointer or click to make ripples."
       className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none opacity-40 [mask-image:linear-gradient(to_right,rgb(0_0_0/0.45),black_70%)] md:opacity-70 md:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.45)_40%,black_75%)] dark:md:opacity-65"
     />
   );
