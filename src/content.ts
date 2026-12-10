@@ -110,4 +110,5 @@ export const skills: { title: string; items: string[] }[] = [
   { title: "Backend & data", items: ["Node.js", "Express", "Django", "FastAPI", "PostgreSQL", "Redis", "MongoDB", "Prisma"] },
   { title: "Infrastructure", items: ["Docker", "Kubernetes", "GitHub Actions", "AWS", "Azure Functions", "NGINX", "Keycloak / OIDC", "Nx"] },
   { title: "Testing", items: ["Vitest", "Playwright", "Jest", "PyTest", "k6"] },
+  { title: "AI tools", items: ["Claude Code", "Codex", "Grok"] },
 ];
