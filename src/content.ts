@@ -8,10 +8,10 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/mary-angeline-samson-15728b210/",
   resume: "/Samson_Dec2026.pdf",
   summary:
-    "Computer Engineering graduate building multi-portal web platforms, contract-first REST APIs, and OIDC/RBAC workflows in TypeScript monorepos.",
+    "Hi, I’m Angie! I’m a full-stack engineer based in Manila. These days I build web portals and APIs for a national registry that helps block lost and stolen phones, and on the side I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
   about: [
-    "I work across the stack with TypeScript, React, Node.js/Express, PostgreSQL, and Django. Most recently that has meant a national device-identity registry: case management, operator synchronization, and the CI/CD and security gates that keep it shippable.",
-    "I care about quality you can measure: Vitest and Playwright suites, k6 load tests, DevSecOps scanning, and fast pages. I'm deepening my cloud infrastructure knowledge, especially on AWS.",
+    "I studied Computer Engineering at Mapúa University and have been building for the web ever since. Most of my work is in TypeScript, React, Node/Express, and PostgreSQL, and I picked up Django and Python during my internships at Cortico and Manulife.",
+    "I enjoy the parts that keep a product dependable: writing tests, setting up CI, and figuring out why a page is slow. Lately I’ve been learning more about cloud infrastructure, mostly on AWS. I work best on teams where people share what they know and care about the people using what we build.",
   ],
 };
 
