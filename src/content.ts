@@ -8,7 +8,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/mary-angeline-samson-15728b210/",
   resume: "/Samson_Dec2026.pdf",
   summary:
-    "Hi, I’m Angie! I’m a junior full-stack software engineer based in Bukidnon, Philippines. I work on a national device registry platform at a startup, across the frontend, backend, and CI/CD. Outside work, I build websites for personal clients.",
+    "Hi, I’m Angie! I’m a junior full-stack software engineer based in Bukidnon, Philippines. I work on a national device registry platform at a startup, across the frontend, backend, and CI/CD. Outside work, I build websites for personal clients and keep learning more about CI pipelines and infrastructure.",
   about: [
     "I studied Computer Engineering at Mapúa University and have been building for the web ever since. Most of my work is in TypeScript, React, Node/Express, and PostgreSQL, and I picked up Django and Python during my internships at Cortico and Manulife.",
     "I enjoy the parts that keep a product dependable: writing tests, setting up CI, and figuring out why a page is slow. Lately I’ve been learning more about cloud infrastructure, mostly on AWS.",
