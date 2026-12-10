@@ -2,13 +2,13 @@ export const profile = {
   name: "Mary Angeline Samson",
   shortName: "Angie",
   role: "Full-stack Software Engineer",
-  location: "Manila, Philippines",
+  location: "Bukidnon, Philippines",
   email: "m.angelinesamson@gmail.com",
   github: "https://github.com/AnzuWanzu",
   linkedin: "https://www.linkedin.com/in/mary-angeline-samson-15728b210/",
   resume: "/Samson_Dec2026.pdf",
   summary:
-    "Hi, I’m Angie! I’m a full-stack engineer based in Manila. These days I build web portals and APIs for a national registry that helps block lost and stolen phones, and on the side I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
+    "Hi, I’m Angie! I’m a full-stack engineer based in Bukidnon, Philippines. These days I build web portals and APIs for a national registry that helps block lost and stolen phones, and on the side I tinker with infrastructure, D&D tools, and my mom’s restaurant site.",
   about: [
     "I studied Computer Engineering at Mapúa University and have been building for the web ever since. Most of my work is in TypeScript, React, Node/Express, and PostgreSQL, and I picked up Django and Python during my internships at Cortico and Manulife.",
     "I enjoy the parts that keep a product dependable: writing tests, setting up CI, and figuring out why a page is slow. Lately I’ve been learning more about cloud infrastructure, mostly on AWS. I work best on teams where people share what they know and care about the people using what we build.",
