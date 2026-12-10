@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { profile } from "../content";
+import { scrollToTop } from "../scrollToTop";
 import type { Theme } from "../useTheme";
 
 const links = ["About", "Experience", "Work", "Skills", "Contact"];
@@ -13,7 +14,7 @@ export default function Header({ theme, onToggleTheme }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <a href="#top" className="font-mono text-base font-medium tracking-tight" aria-label={`${profile.name}, home`}>
+        <a href="#top" onClick={scrollToTop} className="font-mono text-base font-medium tracking-tight" aria-label={`${profile.name}, home`}>
           angie samson
         </a>
 

@@ -3,6 +3,7 @@ import AsciiPond from "./components/AsciiPond";
 import Header from "./components/Header";
 import Section from "./components/Section";
 import { education, experience, profile, projects, skills } from "./content";
+import { scrollToTop } from "./scrollToTop";
 import { useTheme } from "./useTheme";
 
 const linkClass = "underline decoration-line underline-offset-4 transition-colors hover:decoration-ink";
@@ -152,7 +153,7 @@ export default function App() {
 
       <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 border-t border-line px-6 py-8 font-mono text-sm uppercase tracking-[0.08em] text-muted">
         <span>© {new Date().getFullYear()} {profile.name}</span>
-        <a href="#top" className="hover:text-ink">Back to top ↑</a>
+        <a href="#top" onClick={scrollToTop} className="hover:text-ink">Back to top ↑</a>
       </footer>
     </>
   );
