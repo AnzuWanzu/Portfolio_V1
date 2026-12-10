@@ -1,14 +1,28 @@
-# How to start the website locally.
+# Mary Angeline Samson · Portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A monochrome, minimalist portfolio built with React 19, TypeScript, Tailwind CSS v4, and Vite.
 
-## Available Scripts
+- Site content (profile, experience, projects, skills) lives in `src/content.ts`.
+- The résumé the site links to is `public/Samson_Dec2026.pdf`.
+- Light/dark theme follows the system setting and can be toggled in the header.
 
-In the project directory, you can run:
+## Run locally
 
-### `npm start`
+```bash
+npm install
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Checks
 
+```bash
+npm run typecheck
+npm test
+```
 
+## Production build
+
+```bash
+npm run build   # outputs to dist/
+npm run preview
+```
