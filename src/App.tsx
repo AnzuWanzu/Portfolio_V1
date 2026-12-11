@@ -88,12 +88,11 @@ export default function App() {
           </ol>
         </Section>
 
-        <Section id="work" index="03" title="Selected work">
+        <Section id="projects" index="03" title="Projects">
           <ul className="divide-y divide-line border-y border-line">
-            {projects.map((project, i) => (
+            {projects.map((project) => (
               <li key={project.title}>
-                <article className="group grid gap-4 py-10 md:grid-cols-[4rem_minmax(0,1fr)] md:gap-10">
-                  <span className="font-mono text-sm text-muted" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <article className="group py-10">
                   <div>
                     <div className="flex flex-wrap items-baseline justify-between gap-4">
                       <h3 className="text-3xl font-medium tracking-tight md:text-4xl">

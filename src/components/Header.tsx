@@ -3,7 +3,7 @@ import { profile } from "../content";
 import { scrollToTop } from "../scrollToTop";
 import type { Theme } from "../useTheme";
 
-const links = ["About", "Experience", "Work", "Skills", "Contact"];
+const links = ["About", "Experience", "Projects", "Skills", "Contact"];
 
 type HeaderProps = { theme: Theme; onToggleTheme: () => void };
 

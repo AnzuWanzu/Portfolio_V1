@@ -30,9 +30,8 @@ export const experience: Experience[] = [
     company: "Private startup · National device registry platform",
     location: "Remote",
     points: [
-      "Shipped features end to end in a TypeScript Nx monorepo and a React 19, Vite, and Tailwind frontend, and reviewed teammates' pull requests.",
-      "Built role-based review and approval workflows on Express 5, OpenAPI, OIDC/RBAC, and PostgreSQL, including schema migrations with database-enforced constraints.",
-      "Added changed-files lint gates, k6 load tests, and Vitest/Playwright suites to the CI pipeline.",
+      "Built and shipped features end to end for a national device registry platform in a TypeScript Nx monorepo, from React, Vite, and Tailwind interfaces to the Express 5 and OpenAPI services behind them, and review teammates' pull requests.",
+      "Built role-based review and approval workflows secured with OIDC and RBAC, backed by type-safe Kysely queries on PostgreSQL and schema migrations with database-enforced constraints that protect the integrity of registry records.",
     ],
   },
   {
@@ -82,7 +81,7 @@ export const projects: Project[] = [
     period: "2026",
     description:
       "A URL shortener with verified accounts and cache-first Redis redirects, deployed to a local Kubernetes cluster behind Kong and NGINX, with security scanning in CI.",
-    stack: ["TypeScript", "Express 5", "React 19", "PostgreSQL", "Redis", "Kubernetes"],
+    stack: ["TypeScript", "Express 5", "React", "PostgreSQL", "Redis", "Kubernetes"],
     href: "https://github.com/AnzuWanzu/Shortly",
   },
   {
@@ -90,15 +89,15 @@ export const projects: Project[] = [
     label: "D&D session companion",
     description:
       "An interactive D&D 5e character sheet with guided character creation, level-ups, in-session tracking, and a 3D miniature you can rotate. Rules are calculated on the server, and AI suggestions need your approval before they apply.",
-    stack: ["TypeScript", "React", "Three.js", "MongoDB", "Gemini"],
+    stack: ["TypeScript", "React", "Three.js", "MongoDB"],
     href: "https://github.com/AnzuWanzu/Scryvant",
   },
   {
     title: "Basil’s",
-    label: "Restaurant website",
+    label: "Mock restaurant website",
     description:
-      "A website for a farm-to-table restaurant, with the menu, reservations, and a map. Works from phones to ultrawide screens and deploys on Vercel.",
-    stack: ["TypeScript", "Next.js", "React 19", "Tailwind", "Motion"],
+      "A mock website for a fictional farm-to-table restaurant, built as a design and development showcase, with the menu, reservations, and a map. Fully responsive across screen sizes and deployed on Vercel.",
+    stack: ["TypeScript", "Next.js", "React", "Tailwind", "Motion"],
     href: "https://github.com/AnzuWanzu/Basil",
     live: "https://basils-bukidnon.vercel.app/",
   },
@@ -107,7 +106,7 @@ export const projects: Project[] = [
 export const skills: { title: string; items: string[] }[] = [
   { title: "Languages", items: ["TypeScript", "JavaScript", "SQL", "Python"] },
   { title: "Frontend", items: ["React", "Vite", "Tailwind CSS", "TanStack Query"] },
-  { title: "Backend & data", items: ["Node.js", "Express", "Django", "FastAPI", "PostgreSQL", "Redis", "MongoDB", "Prisma"] },
+  { title: "Backend & data", items: ["Node.js", "Express", "Django", "FastAPI", "PostgreSQL", "Kysely", "Redis", "MongoDB", "Prisma"] },
   { title: "Infrastructure", items: ["Docker", "Kubernetes", "GitHub Actions", "AWS", "Azure Functions", "NGINX", "Keycloak / OIDC", "Nx"] },
   { title: "Testing", items: ["Vitest", "Playwright", "Jest", "PyTest", "k6"] },
   { title: "AI tools", items: ["Claude Code", "Codex", "Grok"] },
