@@ -22,6 +22,7 @@ type Fish = {
   phase: number;
   seed: number;
   nextTurn: number;
+  goal: Point; // spot in open water the fish is drifting toward
   spine: Point[]; // joints from nose to tail tip, each a fixed distance apart
 };
 
@@ -80,14 +81,40 @@ export default function AsciiPond() {
       });
     };
 
+    const inZone = (x: number, y: number, pad = 0) => zones.some((z) => x > z.l - pad && x < z.r + pad && y > z.t - pad && y < z.b + pad);
+
+    /** A random spot in open water, optionally within a horizontal slice of the pond. */
+    const openPoint = (x0 = 0, x1 = width): Point => {
+      const mx = Math.min(120, width * 0.1), my = Math.min(70, height * 0.1);
+      const lo = Math.max(mx, x0), hi = Math.max(lo, Math.min(width - mx, x1));
+      let p = { x: lo + Math.random() * (hi - lo), y: my + Math.random() * (height - 2 * my) };
+      for (let k = 0; k < 40 && inZone(p.x, p.y, 30); k++) {
+        p = { x: lo + Math.random() * (hi - lo), y: my + Math.random() * (height - 2 * my) };
+      }
+      return p;
+    };
+
+    /** Pick the next goal far from where the other fish are heading, so they spread across the pond. */
+    const pickGoal = (f: Fish) => {
+      let best = openPoint(), bestD = -1;
+      for (let k = 0; k < 6; k++) {
+        const p = openPoint();
+        let d = Infinity;
+        for (const o of fish) if (o !== f) d = Math.min(d, Math.hypot(o.goal.x - p.x, o.goal.y - p.y), Math.hypot(o.spine[0].x - p.x, o.spine[0].y - p.y));
+        if (d > bestD) { bestD = d; best = p; }
+      }
+      f.goal = best;
+    };
+
     const spawnFish = () => {
       const small = width < 700;
       const count = small ? 2 : 4;
       fish = Array.from({ length: count }, (_, i) => {
         const length = (small ? 100 : 190) * (0.85 + Math.random() * 0.3);
         const heading = Math.random() * Math.PI * 2;
-        const x = width * (0.55 + Math.random() * 0.4);
-        const y = height * (0.15 + Math.random() * 0.7);
+        // Each fish starts in its own slice of the pond, left to right.
+        const start = openPoint((width * i) / count, (width * (i + 1)) / count);
+        const x = start.x, y = start.y;
         const seg = (length * SPAN) / (JOINTS - 1);
         return {
           heading,
@@ -102,6 +129,7 @@ export default function AsciiPond() {
           phase: Math.random() * 10,
           seed: i * 13.7 + Math.random() * 5,
           nextTurn: 0,
+          goal: start,
           spine: Array.from({ length: JOINTS }, (_, j) => ({
             x: x - Math.cos(heading) * seg * j,
             y: y - Math.sin(heading) * seg * j,
@@ -160,18 +188,19 @@ export default function AsciiPond() {
 
     const steerFish = (f: Fish, dt: number, t: number) => {
       const head = f.spine[0];
-      // Wander: pick a new gentle heading every few seconds.
-      if (t > f.nextTurn) {
-        f.targetHeading = f.heading + (Math.random() - 0.5) * 1.8;
-        f.nextTurn = t + 3000 + Math.random() * 4000;
+      // Wander between spots in open water anywhere in the pond, with a little meander.
+      if (t > f.nextTurn || Math.hypot(f.goal.x - head.x, f.goal.y - head.y) < f.length * 0.8) {
+        pickGoal(f);
+        f.targetHeading = (Math.random() - 0.5) * 0.9;
+        f.nextTurn = t + 6000 + Math.random() * 6000;
       }
-      let desired = f.targetHeading;
+      let desired = Math.atan2(f.goal.y - head.y, f.goal.x - head.x) + f.targetHeading * Math.sin(t / 1700 + f.seed);
       let urgency = 0;
 
-      // Keep to the pond, biased toward the open right side.
+      // Keep to the pond.
       const m = f.length * 0.7;
       if (head.x < m || head.x > width - m || head.y < m * 0.6 || head.y > height - m * 0.6) {
-        desired = Math.atan2(height * 0.5 - head.y, width * 0.68 - head.x);
+        desired = Math.atan2(f.goal.y - head.y, f.goal.x - head.x);
         urgency = 0.7;
       }
       // Glide around text.
@@ -179,11 +208,29 @@ export default function AsciiPond() {
         const nx = clamp(head.x, z.l, z.r), ny = clamp(head.y, z.t, z.b);
         const inside = head.x > z.l && head.x < z.r && head.y > z.t && head.y < z.b;
         const d = inside ? 0 : Math.hypot(head.x - nx, head.y - ny);
-        if (d < 150) {
+        if (d < 70) {
           desired = inside
             ? Math.atan2(head.y - (z.t + z.b) / 2, head.x - (z.l + z.r) / 2)
             : Math.atan2(head.y - ny, head.x - nx);
-          urgency = Math.max(urgency, inside ? 1 : 1 - d / 150);
+          urgency = Math.max(urgency, inside ? 1 : 1 - d / 70);
+        }
+      }
+
+      // Give other koi room: steer away from any part of another fish just ahead of this one.
+      const ahead = { x: head.x + Math.cos(f.heading) * f.length * 0.35, y: head.y + Math.sin(f.heading) * f.length * 0.35 };
+      for (const o of fish) {
+        if (o === f) continue;
+        const safe = (f.length + o.length) * 0.42;
+        for (let j = 0; j < JOINTS; j += 3) {
+          const q = o.spine[j];
+          const d = Math.min(Math.hypot(ahead.x - q.x, ahead.y - q.y), Math.hypot(head.x - q.x, head.y - q.y));
+          if (d < safe) {
+            const push = 1 - d / safe;
+            if (push > urgency * 0.8) {
+              desired = Math.atan2(head.y - q.y, head.x - q.x);
+              urgency = Math.max(urgency, push * 1.2);
+            }
+          }
         }
       }
 
