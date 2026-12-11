@@ -108,9 +108,9 @@ export default function AsciiPond() {
 
     const spawnFish = () => {
       const small = width < 700;
-      const count = small ? 2 : 4;
+      const count = small ? 3 : 7;
       fish = Array.from({ length: count }, (_, i) => {
-        const length = (small ? 100 : 190) * (0.85 + Math.random() * 0.3);
+        const length = (small ? 95 : 170) * (0.8 + Math.random() * 0.35);
         const heading = Math.random() * Math.PI * 2;
         // Each fish starts in its own slice of the pond, left to right.
         const start = openPoint((width * i) / count, (width * (i + 1)) / count);
