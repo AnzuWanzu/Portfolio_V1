@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
 
-const FONT_SIZE = 10;
-const LINE_HEIGHT = 11;
 // No "=", "-" or "~": the font joins runs of those into ligature bars.
 const FISH_RAMP = " .:;ox*%#@";
 const WATER_RAMP = " .·:;+*";
@@ -18,6 +16,7 @@ type Fish = {
   kickUntil: number;
   nextKick: number;
   length: number;
+  scale: number;
   width: number;
   phase: number;
   seed: number;
@@ -62,6 +61,8 @@ export default function AsciiPond() {
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     let width = 0, height = 0, cols = 0, rows = 0, charW = 8;
+    // Glyph size scales with the screen so phones get a finer grid, not giant characters.
+    let fontSize = 10, lineH = 11;
     // Simulation grid uses square cells of size `cell` px.
     let cell = 8, simW = 0, simH = 0;
     let cur = new Float32Array(0), prev = new Float32Array(0);
@@ -80,11 +81,13 @@ export default function AsciiPond() {
       });
     };
 
+    const fishLength = () => clamp(width * 0.2, 70, 190);
+
     const spawnFish = () => {
-      const small = width < 700;
-      const count = small ? 2 : 4;
+      const count = width < 700 ? 3 : 4;
       fish = Array.from({ length: count }, (_, i) => {
-        const length = (small ? 100 : 190) * (0.85 + Math.random() * 0.3);
+        const scale = 0.85 + Math.random() * 0.3;
+        const length = fishLength() * scale;
         const heading = Math.random() * Math.PI * 2;
         const x = width * (0.55 + Math.random() * 0.4);
         const y = height * (0.15 + Math.random() * 0.7);
@@ -98,6 +101,7 @@ export default function AsciiPond() {
           kickUntil: 0,
           nextKick: performance.now() + Math.random() * 1500,
           length,
+          scale,
           width: length * 0.22,
           phase: Math.random() * 10,
           seed: i * 13.7 + Math.random() * 5,
@@ -115,14 +119,16 @@ export default function AsciiPond() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = rect.width;
       height = rect.height;
+      fontSize = width < 700 ? 6.5 : 10;
+      lineH = width < 700 ? 7.5 : 11;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = `${FONT_SIZE}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.font = `${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
       ctx.textBaseline = "top";
       charW = ctx.measureText("M").width || 8;
       cols = Math.ceil(width / charW);
-      rows = Math.ceil(height / LINE_HEIGHT);
+      rows = Math.ceil(height / lineH);
       cell = charW;
       simW = Math.ceil(width / cell) + 2;
       simH = Math.ceil(height / cell) + 2;
@@ -131,6 +137,11 @@ export default function AsciiPond() {
       fishBuf = new Float32Array(cols * rows);
       measureZones();
       if (fish.length === 0) spawnFish();
+      // Keep fish proportional when the screen size changes (rotation, resizing).
+      for (const f of fish) {
+        f.length = fishLength() * f.scale;
+        f.width = f.length * 0.22;
+      }
     };
 
     /** Push the water surface down in a soft disc (a drop or a fish's wake). */
@@ -241,11 +252,11 @@ export default function AsciiPond() {
         }
         const pad = W * 1.6;
         const c0 = Math.max(0, Math.floor((minX - pad) / charW)), c1 = Math.min(cols - 1, Math.ceil((maxX + pad) / charW));
-        const r0 = Math.max(0, Math.floor((minY - pad) / LINE_HEIGHT)), r1 = Math.min(rows - 1, Math.ceil((maxY + pad) / LINE_HEIGHT));
+        const r0 = Math.max(0, Math.floor((minY - pad) / lineH)), r1 = Math.min(rows - 1, Math.ceil((maxY + pad) / lineH));
         const finFlap = Math.sin(f.phase * 0.5) * 0.2 + (1 - f.thrust) * 0.25;
 
         for (let r = r0; r <= r1; r++) {
-          const py = r * LINE_HEIGHT + LINE_HEIGHT / 2;
+          const py = r * lineH + lineH / 2;
           for (let c = c0; c <= c1; c++) {
             const px = c * charW + charW / 2;
             // Closest point on the spine gives t (along the body) and v (sideways).
@@ -308,7 +319,7 @@ export default function AsciiPond() {
       const fishLines: string[] = [];
       for (let r = 0; r < rows; r++) {
         let wl = "", fl = "";
-        const sy = Math.floor((r * LINE_HEIGHT + LINE_HEIGHT / 2) / cell);
+        const sy = Math.floor((r * lineH + lineH / 2) / cell);
         for (let c = 0; c < cols; c++) {
           const fd = fishBuf[r * cols + c];
           if (fd > 0) {
@@ -337,9 +348,9 @@ export default function AsciiPond() {
       // Thin glyphs on a light page need more weight to read than light-on-dark.
       const dark = document.documentElement.dataset.theme === "dark";
       ctx.globalAlpha = dark ? 0.6 : 0.95;
-      for (let r = 0; r < rows; r++) ctx.fillText(waterLines[r], 0, r * LINE_HEIGHT);
+      for (let r = 0; r < rows; r++) ctx.fillText(waterLines[r], 0, r * lineH);
       ctx.globalAlpha = 1;
-      for (let r = 0; r < rows; r++) ctx.fillText(fishLines[r], 0, r * LINE_HEIGHT);
+      for (let r = 0; r < rows; r++) ctx.fillText(fishLines[r], 0, r * lineH);
     };
 
     let lastMeasure = 0;
@@ -382,6 +393,9 @@ export default function AsciiPond() {
     };
 
     resize();
+    // Re-measure once the web font is ready; the fallback font has a different width.
+    let alive = true;
+    document.fonts?.ready.then(() => { if (alive) resize(); });
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
     observer.observe(canvas);
     window.addEventListener("resize", resize);
@@ -398,6 +412,7 @@ export default function AsciiPond() {
     }
 
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       observer.disconnect();
       window.removeEventListener("resize", resize);
